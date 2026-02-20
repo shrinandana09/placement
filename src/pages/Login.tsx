@@ -3,48 +3,75 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 
 const Login = () => {
-  const [role, setRole] = useState<"TPO" | "STUDENT" | "ALUMNI">("STUDENT");
-
-  const auth = useAuth();          // 👈 important change
+  const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = () => {
-    auth.login(role);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState("STUDENT");
+  const [error, setError] = useState("");
 
-    switch (role) {
-      case "TPO":
-        navigate("/tpo/dashboard");
-        break;
-      case "STUDENT":
-        navigate("/student/dashboard");
-        break;
-      case "ALUMNI":
-        navigate("/alumni/dashboard");
-        break;
+  const handleLogin = () => {
+    setError("");
+
+    if (!email || !password) {
+      setError("Email and password are required");
+      return;
     }
+
+    if (!email.includes("@")) {
+      setError("Enter a valid email");
+      return;
+    }
+
+    if (password.length < 6) {
+      setError("Invalid password");
+      return;
+    }
+
+    // Mock login success
+    login(role);
+
+    if (role === "STUDENT") navigate("/student/dashboard");
+    if (role === "TPO") navigate("/tpo/dashboard");
+    if (role === "ALUMNI") navigate("/alumni/dashboard");
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>PlacementPro Login</h2>
+    <div className="auth-container">
+      <div className="auth-card">
+        <h2>Welcome Back</h2>
+        <p className="auth-sub">Login to PlacementPro</p>
 
-      <label>Select Role:</label>
-      <br />
+        <input
+          type="email"
+          placeholder="Email Address"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
 
-      <select
-        value={role}
-        onChange={(e) =>
-          setRole(e.target.value as "TPO" | "STUDENT" | "ALUMNI")
-        }
-      >
-        <option value="TPO">TPO</option>
-        <option value="STUDENT">Student</option>
-        <option value="ALUMNI">Alumni</option>
-      </select>
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
 
-      <br /><br />
+        <select value={role} onChange={(e) => setRole(e.target.value)}>
+          <option value="STUDENT">Student</option>
+          <option value="TPO">Placement Officer</option>
+          <option value="ALUMNI">Alumni</option>
+        </select>
 
-      <button onClick={handleLogin}>Login</button>
+        {error && <p className="auth-error">{error}</p>}
+
+        <button onClick={handleLogin}>Login</button>
+
+        <p className="auth-link">
+          Don’t have an account?{" "}
+          <span onClick={() => navigate("/signup")}>Sign up</span>
+        </p>
+      </div>
     </div>
   );
 };

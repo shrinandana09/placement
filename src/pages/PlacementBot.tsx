@@ -1,43 +1,128 @@
 import { useState } from "react";
 import Navbar from "../components/navbar";
-import ChatBubble from "../components/ChatBubble";
 
-const canned: Record<string, string> = {
-  "what is cutoff": "Typical cutoff is 7.0 CGPA for core roles.",
-  "interview date": "Interview dates are listed on the drive card.",
-  "eligible branches": "CSE, IT, ECE, MCA are typically eligible.",
+type Message = {
+  sender: "user" | "bot";
+  text: string;
 };
 
+type QA = {
+  keyword: string;
+  answer: string;
+};
+
+const botKnowledge: QA[] = [
+  {
+    keyword: "cutoff",
+    answer: "The cutoff is 7.0 CGPA with no active backlogs.",
+  },
+  {
+    keyword: "interview",
+    answer: "Interview details will be shared via official email.",
+  },
+  {
+    keyword: "venue",
+    answer: "The interview venue has not been changed.",
+  },
+  {
+    keyword: "branches",
+    answer: "Eligible branches are CSE, IT, and MCA.",
+  },
+  {
+    keyword: "round",
+    answer: "There are 3 rounds: Aptitude, Technical, and HR.",
+  },
+];
+
 const PlacementBot = () => {
-  const [messages, setMessages] = useState<{ from: "bot" | "user"; text: string }[]>([
-    { from: "bot", text: "Hi! Ask me about drives, cutoffs, or interview dates." },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
 
-  const send = () => {
+  const handleSend = () => {
     if (!input.trim()) return;
-    const text = input.trim();
-    setMessages((m) => [...m, { from: "user", text }]);
-    const key = text.toLowerCase();
-    const reply = canned[key] || "I can help with eligibility, dates, and general guidance.";
-    setTimeout(() => setMessages((m) => [...m, { from: "bot", text: reply }]), 300);
+
+    const userMsg: Message = { sender: "user", text: input };
+
+    const match = botKnowledge.find((qa) =>
+      input.toLowerCase().includes(qa.keyword)
+    );
+
+    const botMsg: Message = {
+      sender: "bot",
+      text: match
+        ? match.answer
+        : "Please contact the TPO office for further clarification.",
+    };
+
+    setMessages((prev) => [...prev, userMsg, botMsg]);
     setInput("");
   };
 
   return (
     <>
       <Navbar />
-      <div className="page">
+
+      <div className="page" style={{ maxWidth: "700px", margin: "auto" }}>
         <h2>PlacementBot</h2>
-        <div className="card" style={{ height: 400, overflow: "auto" }}>
-          {messages.map((msg, i) => (
-            <ChatBubble key={i} from={msg.from} text={msg.text} />
+        <p>24/7 Virtual Career Assistant</p>
+
+        <div
+          style={{
+            border: "1px solid #ddd",
+            borderRadius: "8px",
+            padding: "10px",
+            height: "320px",
+            overflowY: "auto",
+            marginBottom: "12px",
+            background: "#fff",
+          }}
+        >
+          {messages.map((msg, index) => (
+            <div
+              key={index}
+              style={{
+                textAlign: msg.sender === "user" ? "right" : "left",
+                marginBottom: "8px",
+              }}
+            >
+              <span
+                style={{
+                  display: "inline-block",
+                  padding: "8px 12px",
+                  borderRadius: "14px",
+                  background:
+                    msg.sender === "user" ? "#4f46e5" : "#e5e7eb",
+                  color: msg.sender === "user" ? "white" : "black",
+                }}
+              >
+                {msg.text}
+              </span>
+            </div>
           ))}
         </div>
 
-        <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask something..." />
-          <button onClick={send}>Send</button>
+        <div style={{ display: "flex", gap: "8px" }}>
+          <input
+            type="text"
+            placeholder="Ask about cutoff, interview, venue..."
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            style={{ flex: 1 }}
+          />
+          <button onClick={handleSend}>Send</button>
+        </div>
+
+        <br />
+
+        {/* Quick Questions */}
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          {["Cutoff?", "Interview date?", "Venue?", "Eligible branches?"].map(
+            (q) => (
+              <button key={q} onClick={() => setInput(q)}>
+                {q}
+              </button>
+            )
+          )}
         </div>
       </div>
     </>

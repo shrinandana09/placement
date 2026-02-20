@@ -1,43 +1,23 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-
 import Login from "./pages/Login";
-import TpoDashboard from "./pages/TpoDashboard";
-import CreateDrive from "./pages/CreateDrive";
+import Signup from "./pages/Signup";
 import StudentDashboard from "./pages/StudentDashboard";
-import StudentApplications from "./pages/StudentApplications";
-import ResumeWizard from "./pages/ResumeWizard";
+import TpoDashboard from "./pages/TpoDashboard";
 import AlumniDashboard from "./pages/AlumniDashboard";
-import SkillAnalytics from "./pages/SkillAnalytics";
 import PlacementBot from "./pages/PlacementBot";
-
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 
-export default function App() {
+function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          {/* Auth Pages */}
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
 
-          <Route
-            path="/tpo/dashboard"
-            element={
-              <ProtectedRoute role="TPO">
-                <TpoDashboard />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/tpo/create-drive"
-            element={
-              <ProtectedRoute role="TPO">
-                <CreateDrive />
-              </ProtectedRoute>
-            }
-          />
-
+          {/* Student */}
           <Route
             path="/student/dashboard"
             element={
@@ -47,24 +27,17 @@ export default function App() {
             }
           />
 
+          {/* TPO */}
           <Route
-            path="/student/applications"
+            path="/tpo/dashboard"
             element={
-              <ProtectedRoute role="STUDENT">
-                <StudentApplications />
+              <ProtectedRoute role="TPO">
+                <TpoDashboard />
               </ProtectedRoute>
             }
           />
 
-          <Route
-            path="/student/resume"
-            element={
-              <ProtectedRoute role="STUDENT">
-                <ResumeWizard />
-              </ProtectedRoute>
-            }
-          />
-
+          {/* Alumni */}
           <Route
             path="/alumni/dashboard"
             element={
@@ -74,27 +47,15 @@ export default function App() {
             }
           />
 
-          <Route
-            path="/analytics"
-            element={
-              <ProtectedRoute>
-                <SkillAnalytics />
-              </ProtectedRoute>
-            }
-          />
+          {/* PlacementBot */}
+          <Route path="/placementbot" element={<PlacementBot />} />
 
-          <Route
-            path="/placementbot"
-            element={
-              <ProtectedRoute>
-                <PlacementBot />
-              </ProtectedRoute>
-            }
-          />
-
+          {/* Default */}
           <Route path="*" element={<Login />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
   );
 }
+
+export default App;
